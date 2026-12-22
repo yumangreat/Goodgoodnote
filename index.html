@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="NoteSheet" />
+  <meta name="theme-color" content="#1d3557" />
+  <title>NoteSheet — ローカル高速ノート (V1 Phase 1)</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./assets/icons/icon.svg" />
+  <link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png" />
+  <script>
+    // 初期テーマのチラつき防止（ノート本文はIndexedDBのみに保存）
+    (function () {
+      try {
+        var saved = localStorage.getItem('notesheet_theme_hint');
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var theme = (saved === 'light' || saved === 'dark') ? saved : (prefersDark ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', theme);
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="./styles/main.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <div class="boot-screen" id="boot-screen">
+      <div class="boot-logo">
+        <img src="./assets/icons/icon.svg" alt="" width="56" height="56" />
+      </div>
+      <div class="boot-title">NoteSheet</div>
+      <div class="boot-status" id="boot-status">データベースを初期化中…</div>
+    </div>
+  </div>
+  <div id="toast-root" class="toast-root" aria-live="polite"></div>
+  <div id="modal-root" class="modal-root" aria-live="assertive"></div>
+
+  <script>
+    // file:// 直開き時はESモジュールやService Workerが動作しないため案内表示
+    if (window.location.protocol === 'file:') {
+      var st = document.getElementById('boot-status');
+      if (st) {
+        st.textContent = 'file:// で直接開いているため起動できません。README.md の手順に沿って VS Code Live Server や python -m http.server 等のローカルHTTPサーバー（または GitHub Pages の HTTPS）から開いてください。';
+      }
+    }
+  </script>
+  <script type="module" src="./src/app/bootstrap.js"></script>
+</body>
+</html>
