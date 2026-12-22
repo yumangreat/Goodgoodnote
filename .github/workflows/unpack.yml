@@ -1,0 +1,36 @@
+name: Unpack NoteSheet ZIP
+on:
+  push:
+    paths:
+      - 'notesheet-v1-phase1.zip'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract and move files to root
+        run: |
+          if [ ! -f notesheet-v1-phase1.zip ]; then
+            echo "ZIP file not found, skipping."
+            exit 0
+          fi
+          python3 -m zipfile -e notesheet-v1-phase1.zip .
+          if [ -d notesheet ]; then
+            cp -a notesheet/. .
+            rm -rf notesheet
+          fi
+          git rm -f notesheet-v1-phase1.zip || rm -f notesheet-v1-phase1.zip
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "Unpack NoteSheet V1 Phase 1"
+            git push
+          fi
